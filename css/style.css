@@ -136,6 +136,7 @@ html, body {
 /* ---------- Sign-in ---------- */
 .signin-screen {
   width: 100%;
+  padding: 20px;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -143,6 +144,7 @@ html, body {
 }
 .signin-card {
   text-align: center;
+  width: 100%;
   max-width: 340px;
 }
 .signin-card h1 {
@@ -153,7 +155,7 @@ html, body {
 }
 .signin-card p {
   color: var(--text-on-ink-dim);
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   line-height: 1.5;
 }
 
@@ -485,3 +487,53 @@ tfoot td { font-weight: 500; border-top: 2px solid var(--rule); border-bottom: n
   .sidebar-footer { display: none; }
   .content { padding: 20px; }
 }
+
+/* ---------- Auth form ---------- */
+.auth-form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.auth-form input {
+  width: 100%;
+  padding: 11px 12px;
+  background: var(--ink-panel-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--text-on-ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+.auth-form input:focus { outline: none; border-color: var(--brass); }
+.auth-submit, .auth-google { width: 100%; padding: 11px 16px; }
+.auth-submit:disabled { opacity: 0.6; cursor: default; }
+.auth-message { min-height: 0; font-size: 13px; line-height: 1.45; text-align: left; }
+.auth-message.auth-error { color: #D98A76; margin-top: 12px; }
+.auth-message.auth-ok { color: var(--paid); margin-top: 12px; }
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: var(--text-on-ink-dim);
+  font-size: 12px;
+}
+.auth-divider::before, .auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+.auth-links { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.auth-link { font-family: var(--font-body); font-size: 13px; cursor: pointer; }
+
+/* ---------- Main column + import banner ---------- */
+.main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.import-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 40px;
+  background: rgba(184, 147, 75, 0.12);
+  border-bottom: 1px solid var(--brass);
+  font-size: 13px;
+}
+.import-banner span { flex: 1; min-width: 220px; }
+@media (max-width: 720px) { .import-banner { padding: 12px 20px; } }

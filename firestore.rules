@@ -1,30 +1,21 @@
 rules_version = '2';
 
-// Single-owner rental ledger: only the signed-in owner (you) can read/write.
-// Replace OWNER_UID below with your Firebase Auth UID (find it in Firebase console →
-// Authentication → Users, after you sign in once) for tighter security, or leave the
-// "any signed-in user" version if you're the only person who will ever sign in.
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isOwner() {
-      return request.auth != null;
-      // Tighter version once you have your UID:
-      // return request.auth != null && request.auth.uid == "OWNER_UID";
+    // Each signed-in account can read and write only its own ledger.
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    match /units/{docId} {
-      allow read, write: if isOwner();
-    }
-    match /tenancies/{docId} {
-      allow read, write: if isOwner();
-    }
-    match /payments/{docId} {
-      allow read, write: if isOwner();
-    }
-    match /expenses/{docId} {
-      allow read, write: if isOwner();
+    // One-time import of data saved BEFORE accounts existed (top-level collections).
+    // Read-only, and only for the owner of that old data. Replace PASTE_YOUR_UID_HERE
+    // with your User UID (Firebase console → Authentication → Users → "User UID").
+    // After you've imported and checked your data, you can delete this whole block.
+    match /{legacy}/{docId} {
+      allow read: if request.auth != null
+        && request.auth.uid == "PASTE_YOUR_UID_HERE"
+        && legacy in ['units', 'tenancies', 'payments', 'expenses'];
     }
   }
 }

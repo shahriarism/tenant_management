@@ -41,9 +41,13 @@ a date in that year" — it never needs to be recalculated or fixed by hand.
    **production mode**, pick a region close to you.
 6. Go to the **Rules** tab of Firestore and paste in the contents of `firestore.rules`
    from this project, then **Publish**.
-7. Go to **Build → Authentication → Get started**, enable the **Google** sign-in provider.
-   This app uses Google sign-in so your data is private to you and syncs across your
-   devices.
+7. Go to **Build → Authentication → Get started → Sign-in method** and enable both
+   **Google** and **Email/Password**. Anyone can then create an account with an email and
+   password, or continue with any Google account. Each account gets its own private
+   ledger — nobody can see anyone else's data.
+
+   **Publish the rules in step 6 before enabling Email/Password.** Open sign-up is only
+   safe once the rules are in place.
 
 ## 2. Deploy to GitHub Pages
 
@@ -62,6 +66,17 @@ Each month, once a tenant's rent shows up (by Interac e-Transfer or otherwise), 
 method. The **Dashboard** tab also has a one-tap "Mark as paid" button for the current
 month per unit if the full rent came in on time.
 
+## 3a. Moving data saved before accounts existed
+
+Earlier versions kept data in shared top-level collections. To bring it into your account:
+
+1. In the Firebase console go to **Authentication → Users** and copy your **User UID**
+   (the one for the Google account you used before).
+2. In `firestore.rules`, replace `PASTE_YOUR_UID_HERE` with that UID and publish the rules.
+3. Sign in with the same Google account. A banner appears — click **Import my data**.
+4. Once your data looks right, delete the "legacy" block from the rules and publish again.
+   The old top-level collections can then be deleted from the Firestore console.
+
 ## 4. Importing your existing spreadsheet data
 
 Your current sheet has 9 tenant slots across 2 units (Main Floor, Basement) and expense
@@ -75,9 +90,10 @@ tracked cleanly with no re-entry needed.
 ## Data model (Firestore)
 
 ```
-units/{id}      { name, floor, order }
-tenancies/{id}  { unitId, tenantName, rentAmount, startDate, endDate|null, status }
-payments/{id}   { tenancyId, unitId, month "YYYY-MM", amountDue, amountPaid,
-                  status, datePaid|null, method, notes }
-expenses/{id}   { year, category, amount, notes }
+users/{uid}/units/{id}      { name, floor, order }
+users/{uid}/tenancies/{id}  { unitId, tenantName, rentAmount, startDate, endDate|null,
+                              leaseRenewalDate|null, status }
+users/{uid}/payments/{id}   { tenancyId, unitId, month "YYYY-MM", amountDue, amountPaid,
+                              status, datePaid|null, method, notes }
+users/{uid}/expenses/{id}   { year, category, amount, notes }
 ```
