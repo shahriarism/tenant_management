@@ -166,7 +166,7 @@ function friendlyAuthError(e) {
     case "auth/invalid-email":
       return "That doesn't look like a valid email address.";
     case "auth/weak-password":
-      return "Choose a stronger password (at least 8 characters).";
+      return "Password must be 6 characters or more";
     case "auth/invalid-credential":
     case "auth/wrong-password":
     case "auth/user-not-found":
@@ -212,11 +212,19 @@ function renderSignIn(mode = "signin") {
   const password = el("input", {
     type: "password",
     name: "password",
-    placeholder: isRegister ? "Create a password (8+ characters)" : "Password",
+    placeholder: isRegister ? "Create a password (6+ characters)" : "Password",
     autocomplete: isRegister ? "new-password" : "current-password",
     required: "required",
-    minlength: "8",
   });
+  if (isRegister) {
+    // Custom message instead of the browser's default length warning.
+    const checkLength = () =>
+      password.setCustomValidity(
+        password.value.length < 6 ? "Password must be 6 characters or more" : ""
+      );
+    password.addEventListener("input", checkLength);
+    checkLength();
+  }
   const confirm = el("input", {
     type: "password",
     name: "confirm",
